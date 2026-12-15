@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>Мой Поу</title>
+    <script src="https://telegram.org"></script>
+    <link href="https://googleapis.com" rel="stylesheet">
+    <style>
+        * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        body {
+            margin: 0; padding: 14px;
+            font-family: 'Press Start 2P', monospace;
+            background: linear-gradient(180deg, #2d1f47 0%, #4c3575 65%, #231738 100%);
+            color: #f3e8ff;
+            height: 100vh; display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center; overflow: hidden;
+        }
+        .pixel-box {
+            background: #281f3d;
+            border: 3px solid #120d1d;
+            box-shadow: inset 0 0 0 2px #7c5fa8, 0 4px 0 #120d1d;
+            border-radius: 10px;
+        }
+        /* Верхняя сгруппированная панель со шкалами */
+        .top-stats {
+            width: 100%; max-width: 400px;
+            padding: 10px 14px;
+            display: flex; flex-direction: column; gap: 7px;
+            z-index: 5;
+        }
+        .stat-row {
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 9px; color: #e9d5ff;
+        }
+        .hearts { letter-spacing: 3px; font-size: 13px; color: #f472b6; }
+        .hearts span.empty { color: #4c3a6e; }
+
+        /* Центральная зона с персонажем и облачком */
+        .stage {
+            flex: 1; width: 100%; max-width: 400px;
+            display: flex; flex-direction: column;
+            align-items: center; justify-content: center;
+            position: relative;
+        }
+        .bg-decor {
+            position: absolute; top: 10px; width: 100%;
+            display: flex; justify-content: space-between; padding: 0 15px;
+            font-size: 16px; color: #d8b4fe; opacity: 0.6; pointer-events: none;
+        }
+
+        /* Облачко реплики прямо над персонажем */
+        .speech-bubble {
+            position: relative;
+            background: #f3e8ff; color: #1b152b;
+            border: 3px solid #120d1d;
+            box-shadow: 0 4px 0 #120d1d;
+            border-radius: 12px;
+            padding: 10px 14px;
+            font-size: 9px; line-height: 1.5;
+            text-align: center; max-width: 260px;
+            margin-bottom: 14px;
+            opacity: 0; transform: translateY(8px) scale(0.95);
+            transition: opacity 0.25s, transform 0.25s;
+            z-index: 6;
+        }
+        .speech-bubble.show {
+            opacity: 1; transform: translateY(0) scale(1);
+        }
+        /* Хвостик облачка, указывающий на персонажа */
+        .speech-bubble::after {
+            content: '';
+            position: absolute; bottom: -10px; left: 50%;
+            transform: translateX(-50%);
+            border-width: 10px 8px 0;
+            border-style: solid;
+            border-color: #120d1d transparent transparent transparent;
+        }
+        .speech-bubble::before {
+            content: '';
+            position: absolute; bottom: -6px; left: 50%;
+            transform: translateX(-50%);
+            border-width: 7px 6px 0;
+            border-style: solid;
+            border-color: #f3e8ff transparent transparent transparent;
+            z-index: 1;
+        }
+
+        .pet-container {
+            position: relative; width: 250px; height: 290px;
+            cursor: pointer; transition: transform 0.12s; z-index: 2;
+        }
+        .pet-container:active { transform: scale(0.95, 1.04); }
+        .pet-body {
+            width: 100%; height: 100%;
+            background: url('me.png') center/contain no-repeat;
+            image-rendering: pixelated;
+        }
+        .cat-decor {
+            position: absolute; bottom: 8px; right: 15px;
+            font-size: 24px; pointer-events: none;
+            filter: drop-shadow(0 2px 0 #120d1d);
+        }
+
+        .bubble {
+            position: absolute; width: 36px; height: 36px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(216,180,254,0.4));
+            border: 2px solid #f3e8ff; border-radius: 50%;
+            animation: popIn 0.2s ease-out; cursor: pointer; z-index: 5;
+        }
+        @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
+        .flying-food {
+            position: absolute; font-size: 38px; bottom: -30px; left: 50%;
+            transform: translateX(-50%); pointer-events: none; z-index: 10;
+            transition: all 0.5s ease-in;
+        }
+
+        /* Нижние 3 кнопки в ряд */
+        .controls {
+            width: 100%; max-width: 400px;
+            display: grid; grid-template-columns: repeat(3, 1fr);
+            gap: 8px; padding-bottom: 6px; z-index: 5;
+        }
+        .menu-btn {
+            background: #362952; border: 3px solid #120d1d;
+            box-shadow: inset 0 0 0 2px #8b6fc0, 0 4px 0 #120d1d;
+            border-radius: 10px; padding: 12px 4px;
+            color: #f3e8ff; font-family: 'Press Start 2P', monospace;
+            font-size: 8px; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; gap: 6px;
+        }
+        .menu-btn span.icon { font-size: 16px; }
+        .menu-btn:active {
+            background: #9d7cd8; color: #120d1d; transform: translateY(2px);
+        }
+    </style>
+</head>
+<body>
+    <div class="pixel-box top-stats">
+        <div class="stat-row"><span>сытост</span><div class="hearts" id="food-hearts"></div></div>
+        <div class="stat-row"><span>чистота</span><div class="hearts" id="clean-hearts"></div></div>
+        <div class="stat-row"><span>любоф</span><div class="hearts" id="happy-hearts"></div></div>
+    </div>
+
+    <div class="stage" id="stage">
+        <div class="bg-decor">
+            <span>✦ ✧ ★</span>
+            <span>🌙</span>
+        </div>
+
+        <div class="speech-bubble" id="speech">привет, малыш!</div>
+
+        <div class="pet-container" id="pet" onclick="petAction()">
+            <div class="pet-body" id="pet-body"></div>
+        </div>
+
+        <div class="cat-decor">🐈‍⬛💤</div>
+    </div>
+
+    <div class="controls">
+        <button class="menu-btn" onclick="feed()"><span class="icon">🍔</span><span>покормит</span></button>
+        <button class="menu-btn" onclick="wash()"><span class="icon">🧼</span><span>помыт</span></button>
+        <button class="menu-btn" onclick="petAction()"><span class="icon">👋</span><span>погладит</span></button>
+    </div>
+
+    <script>
+        if (window.Telegram && window.Telegram.WebApp) {
+            window.Telegram.WebApp.expand();
+        }
+
+        let state = JSON.parse(localStorage.getItem('myPouCleanState')) || {
+            food: 80, clean: 80, happy: 100
+        };
+
+        const phrases = [
+            "я соскучилас",
+            "ты самая лучшая",
+            "погладь меня",
+            "мм спаисбо",
+            "люблю тебя",
+            "покорми меня чипсами"
+        ];
+
+        function renderHearts(elementId, value) {
+            const filled = Math.round(value / 20);
+            let html = '';
+            for (let i = 0; i < 5; i++) {
+                html += i < filled ? '♥' : '<span class="empty">♥</span>';
+            }
+            document.getElementById(elementId).innerHTML = html;
+        }
+
+        function updateUI() {
+            renderHearts('food-hearts', state.food);
+            renderHearts('clean-hearts', state.clean);
+            renderHearts('happy-hearts', state.happy);
+            localStorage.setItem('myPouCleanState', JSON.stringify(state));
+        }
+
+        function say(text) {
+            const bubble = document.getElementById('speech');
+            bubble.innerText = text;
+            bubble.classList.add('show');
+            clearTimeout(window.speechTimer);
+            window.speechTimer = setTimeout(() => {
+                bubble.classList.remove('show');
+            }, 2800);
+        }
+
+        function feed() {
+            const foods = ['🍟', '🍔', '🍕', '🍣', '🍓', '🍩'];
+            const randomFood = foods[Math.floor(Math.random() * foods.length)];
+            const foodEl = document.createElement('div');
+            foodEl.className = 'flying-food';
+            foodEl.innerText = randomFood;
+            document.getElementById('stage').appendChild(foodEl);
+            setTimeout(() => {
+                foodEl.style.bottom = '45%';
+                foodEl.style.transform = 'translateX(-50%) scale(0.3)';
+                foodEl.style.opacity = '0';
+            }, 50);
+            setTimeout(() => {
+                foodEl.remove();
+                state.food = Math.min(100, state.food + 20);
+                state.happy = Math.min(100, state.happy + 5);
+                say("вкуснааааа");
+                updateUI();
+            }, 550);
+        }
+
+        function wash() {
+            say("потри пузырьки!");
+            const pet = document.getElementById('pet');
+            for (let i = 0; i < 8; i++) {
+                const b = document.createElement('div');
+                b.className = 'bubble';
+                b.style.left = (50 + Math.random() * 140) + 'px';
+                b.style.top = (30 + Math.random() * 200) + 'px';
+                const pop = () => {
+                    b.remove();
+                    state.clean = Math.min(100, state.clean + 5);
+                    updateUI();
+                };
+                b.onmouseover = pop;
+                b.onclick = pop;
+                pet.appendChild(b);
+            }
+        }
+
+        function petAction() {
+            state.happy = Math.min(100, state.happy + 10);
+            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
+            say(randomPhrase);
+            updateUI();
+        }
+
+        setInterval(() => {
+            state.food = Math.max(0, state.food - 1);
+            state.clean = Math.max(0, state.clean - 1);
+            state.happy = Math.max(0, state.happy - 1);
+            updateUI();
+        }, 10000);
+
+        updateUI();
+        setTimeout(() => say("привет, малыш!"), 400);
+    </script>
+</body>
+</html>
