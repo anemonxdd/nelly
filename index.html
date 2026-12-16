@@ -8,18 +8,19 @@
     <link href="https://googleapis.com" rel="stylesheet">
     <style>
         * { box-sizing: border-box; user-select: none; -webkit-tap-highlight-color: transparent; }
+        html, body {
+            margin: 0; padding: 0;
+            width: 100%; height: 100dvh;
+            overflow: hidden;
+        }
         body {
-            margin: 0; padding: 14px;
+            padding: 10px 12px 14px;
             font-family: 'Press Start 2P', monospace;
             background: url('bg.png') center/cover no-repeat;
             image-rendering: pixelated;
             color: #f3e8ff;
-            height: 100vh; display: flex; flex-direction: column;
-            justify-content: space-between; align-items: center; overflow: hidden;
-        }
-        .btn-icon {
-            width: 28px; height: 28px;
-            object-fit: contain; image-rendering: pixelated;
+            display: flex; flex-direction: column;
+            justify-content: space-between; align-items: center;
         }
         .pixel-box {
             background: #281f3d;
@@ -29,101 +30,130 @@
         }
         .top-stats {
             width: 100%; max-width: 400px;
-            padding: 10px 14px;
-            display: flex; flex-direction: column; gap: 7px;
-            z-index: 5;
+            padding: 8px 12px;
+            display: flex; flex-direction: column; gap: 5px;
+            flex-shrink: 0; z-index: 5;
         }
         .stat-row {
             display: flex; align-items: center; justify-content: space-between;
-            font-size: 9px; color: #e9d5ff;
+            font-size: 8px; color: #e9d5ff;
         }
-        .hearts { letter-spacing: 3px; font-size: 13px; color: #f472b6; }
+        .hearts { letter-spacing: 3px; font-size: 12px; color: #f472b6; }
         .hearts span.empty { color: #4c3a6e; }
 
         .stage {
-            flex: 1; width: 100%; max-width: 400px;
+            flex: 1; min-height: 0;
+            width: 100%; max-width: 400px;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
-            position: relative;
+            position: relative; padding: 4px 0;
         }
-
         .speech-bubble {
             position: relative;
             background: #f3e8ff; color: #1b152b;
             border: 3px solid #120d1d;
             box-shadow: 0 4px 0 #120d1d;
             border-radius: 12px;
-            padding: 10px 14px;
-            font-size: 9px; line-height: 1.5;
+            padding: 8px 12px;
+            font-size: 8px; line-height: 1.5;
             text-align: center; max-width: 260px;
-            margin-bottom: -15px;
+            margin-bottom: -10px;
             opacity: 0; transform: translateY(8px) scale(0.95);
             transition: opacity 0.25s, transform 0.25s;
-            z-index: 6;
+            flex-shrink: 0; z-index: 6;
         }
-        .speech-bubble.show {
-            opacity: 1; transform: translateY(0) scale(1);
-        }
+        .speech-bubble.show { opacity: 1; transform: translateY(0) scale(1); }
         .speech-bubble::after {
-            content: '';
-            position: absolute; bottom: -10px; left: 50%;
+            content: ''; position: absolute; bottom: -10px; left: 50%;
             transform: translateX(-50%);
-            border-width: 10px 8px 0;
-            border-style: solid;
+            border-width: 10px 8px 0; border-style: solid;
             border-color: #120d1d transparent transparent transparent;
         }
         .speech-bubble::before {
-            content: '';
-            position: absolute; bottom: -6px; left: 50%;
+            content: ''; position: absolute; bottom: -6px; left: 50%;
             transform: translateX(-50%);
-            border-width: 7px 6px 0;
-            border-style: solid;
+            border-width: 7px 6px 0; border-style: solid;
             border-color: #f3e8ff transparent transparent transparent;
             z-index: 1;
         }
 
         .pet-container {
-            position: relative; width: 520px; height: 550px;
-            cursor: pointer; transition: transform 0.12s; z-index: 2;
+            flex: 1; min-height: 0;
+            width: 100%;
+            display: flex; align-items: center; justify-content: center;
+            position: relative; cursor: pointer;
+            transition: transform 0.12s; z-index: 2;
         }
         .pet-container:active { transform: scale(0.95, 1.04); }
         .pet-body {
             width: 100%; height: 100%;
-            background: url('me.png') center/contain no-repeat;
+            transform: scale(1.22);
+            transform-origin: center bottom;
+            background-position: center bottom;
+            background-size: contain;
+            background-repeat: no-repeat;
             image-rendering: pixelated;
         }
 
         .bubble {
-            position: absolute; width: 42px; height: 42px;
+            position: absolute; width: 40px; height: 40px;
             background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(173,216,230,0.45));
             border: 2px solid #ffffff; border-radius: 50%;
             animation: popIn 0.2s ease-out; cursor: pointer; z-index: 8;
         }
         @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
-
         .flying-sprite {
-            position: absolute;
-            width: 38px; height: 38px;
+            position: absolute; width: 38px; height: 38px;
             object-fit: contain; image-rendering: pixelated;
-            pointer-events: none; z-index: 10;
-            transition: all 0.6s ease-out;
+            pointer-events: none; z-index: 10; transition: all 0.6s ease-out;
+        }
+        .flying-heart {
+            position: absolute; font-size: 22px; color: #f472b6;
+            text-shadow: 2px 2px 0 #120d1d, -1px -1px 0 #120d1d, 1px -1px 0 #120d1d, -1px 1px 0 #120d1d;
+            pointer-events: none; z-index: 10; transition: all 0.7s ease-out;
         }
 
-        .controls {
+        .bottom-panel {
             width: 100%; max-width: 400px;
-            display: grid; grid-template-columns: repeat(3, 1fr);
-            gap: 8px; padding-bottom: 6px; z-index: 5;
+            display: flex; flex-direction: column; gap: 6px;
+            flex-shrink: 0; z-index: 5;
         }
-        .menu-btn {
-            background: #362952; border: 3px solid #120d1d;
-            box-shadow: inset 0 0 0 2px #8b6fc0, 0 4px 0 #120d1d;
-            border-radius: 10px; padding: 12px 4px;
+        .drawer {
+            padding: 8px;
+            display: grid;
+            grid-template-columns: repeat(3, 1fr);
+            gap: 6px;
+        }
+        .drawer.two-cols {
+            grid-template-columns: repeat(2, 1fr);
+        }
+        .item-btn {
+            background: #362952; border: 2px solid #120d1d;
+            box-shadow: inset 0 0 0 2px #8b6fc0, 0 3px 0 #120d1d;
+            border-radius: 8px; padding: 7px 4px;
             color: #f3e8ff; font-family: 'Press Start 2P', monospace;
-            font-size: 8px; cursor: pointer;
-            display: flex; flex-direction: column; align-items: center; gap: 6px;
+            font-size: 7px; cursor: pointer;
+            display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 4px;
         }
-        .menu-btn:active {
-            background: #9d7cd8; color: #120d1d; transform: translateY(2px);
+        .item-btn:active { background: #9d7cd8; color: #120d1d; transform: translateY(2px); }
+        .item-btn.selected { border-color: #f472b6; box-shadow: inset 0 0 0 2px #f472b6; }
+        .item-icon {
+            width: 24px; height: 24px; object-fit: contain; image-rendering: pixelated;
+        }
+
+        .tabs {
+            display: grid; grid-template-columns: repeat(3, 1fr); gap: 8px;
+        }
+        .tab-btn {
+            background: #281f3d; border: 3px solid #120d1d;
+            box-shadow: inset 0 0 0 2px #7c5fa8, 0 4px 0 #120d1d;
+            border-radius: 10px; padding: 10px 2px;
+            color: #d8b4fe; font-family: 'Press Start 2P', monospace;
+            font-size: 7px; cursor: pointer; text-align: center;
+        }
+        .tab-btn.active {
+            background: #7c5fa8; color: #ffffff;
+            box-shadow: inset 0 0 0 2px #f3e8ff, 0 4px 0 #120d1d;
         }
     </style>
 </head>
@@ -136,16 +166,19 @@
 
     <div class="stage" id="stage">
         <div class="speech-bubble" id="speech">привет, малыш!</div>
-
-        <div class="pet-container" id="pet" onclick="petAction()">
+        <div class="pet-container" id="pet" onclick="handlePetClick()">
             <div class="pet-body" id="pet-body"></div>
         </div>
     </div>
 
-    <div class="controls">
-        <button class="menu-btn" onclick="feed()"><img src="cake.png" class="btn-icon"><span>покормит</span></button>
-        <button class="menu-btn" onclick="wash()"><img src="water..png" class="btn-icon"><span>помыт</span></button>
-        <button class="menu-btn" onclick="petAction()"><img src="totem.png" class="btn-icon"><span>погладит</span></button>
+    <div class="bottom-panel">
+        <div class="pixel-box drawer" id="drawer"></div>
+
+        <div class="tabs">
+            <button class="tab-btn active" id="tab-social" onclick="switchTab('social')">взаимод.</button>
+            <button class="tab-btn" id="tab-food" onclick="switchTab('food')">еда</button>
+            <button class="tab-btn" id="tab-actions" onclick="switchTab('actions')">действия</button>
+        </div>
     </div>
 
     <script>
@@ -153,18 +186,34 @@
             window.Telegram.WebApp.expand();
         }
 
-        let state = JSON.parse(localStorage.getItem('myPouCleanState')) || {
-            food: 80, clean: 80, happy: 100
+        const foodMenu = [
+            { name: 'тортик', img: 'cake.png' },
+            { name: 'яблоко', img: 'apple.png' },
+            { name: 'печенька', img: 'cookie.png' },
+            { name: 'стейк', img: 'steak.png' },
+            { name: 'ягоды', img: 'berries.png' },
+            { name: 'пирог', img: 'pie.png' }
+        ];
+
+        const outfitsMenu = [
+            { name: 'наряд 1', img: 'me1.png' },
+            { name: 'наряд 2', img: 'me2.png' },
+            { name: 'наряд 3', img: 'me3.png' }
+        ];
+
+        let state = JSON.parse(localStorage.getItem('myPou3OutfitsState')) || {
+            food: 80, clean: 80, happy: 100, outfitImg: 'me1.png'
         };
 
-        const phrases = [
-            "я соскучилас",
-            "спасибааа",
-            "погладь меня",
-            "малыыыыш",
-            "люблю тебя",
-            "я тебя очень люблю"
-        ];
+        let currentTab = 'social';
+        let actionSubMenu = 'main';
+
+        const petPhrases = ["малыыыш", "я тебя люблю", "я соскучилась"];
+        const feedPhrases = ["спасибаа", "вкусно"];
+
+        function hasBubbles() {
+            return document.querySelectorAll('.bubble').length > 0;
+        }
 
         function renderHearts(elementId, value) {
             const filled = Math.round(value / 20);
@@ -179,7 +228,8 @@
             renderHearts('food-hearts', state.food);
             renderHearts('clean-hearts', state.clean);
             renderHearts('happy-hearts', state.happy);
-            localStorage.setItem('myPouCleanState', JSON.stringify(state));
+            document.getElementById('pet-body').style.backgroundImage = `url('${state.outfitImg}')`;
+            localStorage.setItem('myPou3OutfitsState', JSON.stringify(state));
         }
 
         function say(text) {
@@ -187,83 +237,184 @@
             bubble.innerText = text;
             bubble.classList.add('show');
             clearTimeout(window.speechTimer);
-            window.speechTimer = setTimeout(() => {
-                bubble.classList.remove('show');
-            }, 2800);
+            window.speechTimer = setTimeout(() => bubble.classList.remove('show'), 2800);
         }
 
-        function spawnEffect(imgSrc, count, isFeeding) {
-            const stage = document.getElementById('stage');
-            for (let i = 0; i < count; i++) {
-                const el = document.createElement('img');
-                el.src = imgSrc;
-                el.className = 'flying-sprite';
+        function switchTab(tab) {
+            currentTab = tab;
+            actionSubMenu = 'main';
+            document.querySelectorAll('.tab-btn').forEach(b => b.classList.remove('active'));
+            document.getElementById('tab-' + tab).classList.add('active');
+            renderDrawer();
+        }
 
-                if (isFeeding) {
-                    el.style.bottom = '10px';
-                    el.style.left = '50%';
-                    el.style.transform = 'translateX(-50%) scale(1)';
-                    stage.appendChild(el);
+        function setSubMenu(sub) {
+            actionSubMenu = sub;
+            renderDrawer();
+        }
+        function renderDrawer() {
+            const drawer = document.getElementById('drawer');
+            drawer.innerHTML = '';
+            drawer.classList.remove('two-cols');
 
-                    setTimeout(() => {
-                        el.style.bottom = '45%';
-                        el.style.transform = 'translateX(-50%) scale(0.3)';
-                        el.style.opacity = '0';
-                    }, 50);
-                } else {
-                    const startX = 40 + Math.random() * 20;
-                    const startY = 40 + Math.random() * 20;
-                    el.style.left = startX + '%';
-                    el.style.top = startY + '%';
-                    stage.appendChild(el);
+            if (currentTab === 'social') {
+                drawer.innerHTML = `
+                    <button class="item-btn" onclick="hugAction()">
+                        <img src="hug.png" class="item-icon"><span>обнят</span>
+                    </button>
+                    <button class="item-btn" onclick="kissAction()">
+                        <img src="kiss.png" class="item-icon"><span>поцеловат</span>
+                    </button>
+                    <button class="item-btn" onclick="petAction()">
+                        <img src="pet.png" class="item-icon"><span>погладит</span>
+                    </button>
+                `;
+            } else if (currentTab === 'food') {
+                foodMenu.forEach(item => {
+                    const btn = document.createElement('button');
+                    btn.className = 'item-btn';
+                    btn.innerHTML = `<img src="${item.img}" class="item-icon"><span>${item.name}</span>`;
+                    btn.onclick = () => feed(item.img);
+                    drawer.appendChild(btn);
+                });
+            } else if (currentTab === 'actions') {
+                if (actionSubMenu === 'main') {
+                    drawer.classList.add('two-cols');
+                    drawer.innerHTML = `
+                        <button class="item-btn" onclick="setSubMenu('bath')">
+                            <img src="water..png" class="item-icon"><span>ванна</span>
+                        </button>
+                        <button class="item-btn" onclick="setSubMenu('outfits')">
+                            <img src="me1.png" class="item-icon"><span>переодет</span>
+                        </button>
+                    `;
+                } else if (actionSubMenu === 'bath') {
+                    drawer.classList.add('two-cols');
+                    drawer.innerHTML = `
+                        <button class="item-btn" onclick="setSubMenu('main')">
+                            <span style="font-size: 14px;">←</span><span>назад</span>
+                        </button>
+                        <button class="item-btn" onclick="wash()">
+                            <img src="water..png" class="item-icon"><span>помыт</span>
+                        </button>
+                    `;
+                } else if (actionSubMenu === 'outfits') {
+                    drawer.classList.add('two-cols');
+                    const backBtn = document.createElement('button');
+                    backBtn.className = 'item-btn';
+                    backBtn.innerHTML = `<span style="font-size: 14px;">←</span><span>назад</span>`;
+                    backBtn.onclick = () => setSubMenu('main');
+                    drawer.appendChild(backBtn);
 
-                    const moveX = (Math.random() - 0.5) * 160;
-                    const moveY = -60 - Math.random() * 80;
-                    setTimeout(() => {
-                        el.style.transform = `translate(${moveX}px, ${moveY}px) scale(0.6)`;
-                        el.style.opacity = '0';
-                    }, 50);
+                    outfitsMenu.forEach(outfit => {
+                        const btn = document.createElement('button');
+                        btn.className = 'item-btn' + (state.outfitImg === outfit.img ? ' selected' : '');
+                        btn.innerHTML = `<img src="${outfit.img}" class="item-icon"><span>${outfit.name}</span>`;
+                        btn.onclick = () => {
+                            state.outfitImg = outfit.img;
+                            updateUI();
+                            renderDrawer();
+                        };
+                        drawer.appendChild(btn);
+                    });
                 }
-
-                setTimeout(() => el.remove(), 650);
             }
         }
 
-        function feed() {
-            spawnEffect('cake.png', 1, true);
+        function spawnFood(imgSrc) {
+            const stage = document.getElementById('stage');
+            const el = document.createElement('img');
+            el.src = imgSrc;
+            el.className = 'flying-sprite';
+            el.style.bottom = '10px';
+            el.style.left = '50%';
+            el.style.transform = 'translateX(-50%) scale(1)';
+            stage.appendChild(el);
+            setTimeout(() => {
+                el.style.bottom = '45%';
+                el.style.transform = 'translateX(-50%) scale(0.3)';
+                el.style.opacity = '0';
+            }, 50);
+            setTimeout(() => el.remove(), 650);
+        }
+
+        function spawnHearts(count) {
+            const stage = document.getElementById('stage');
+            for (let i = 0; i < count; i++) {
+                const heart = document.createElement('div');
+                heart.className = 'flying-heart';
+                heart.innerText = '♥';
+                heart.style.left = (35 + Math.random() * 30) + '%';
+                heart.style.top = (35 + Math.random() * 25) + '%';
+                stage.appendChild(heart);
+                const moveX = (Math.random() - 0.5) * 140;
+                const moveY = -70 - Math.random() * 70;
+                setTimeout(() => {
+                    heart.style.transform = `translate(${moveX}px, ${moveY}px) scale(1.2)`;
+                    heart.style.opacity = '0';
+                }, 50);
+                setTimeout(() => heart.remove(), 750);
+            }
+        }
+
+        function feed(imgSrc) {
+            if (hasBubbles()) return;
+            spawnFood(imgSrc);
             setTimeout(() => {
                 state.food = Math.min(100, state.food + 20);
                 state.happy = Math.min(100, state.happy + 5);
-                say("вкуснааааа");
+                say(feedPhrases[Math.floor(Math.random() * feedPhrases.length)]);
                 updateUI();
             }, 500);
         }
 
         function wash() {
-            say("потри пузырьки!");
+            say("потри пузырики");
             const pet = document.getElementById('pet');
             for (let i = 0; i < 8; i++) {
                 const b = document.createElement('div');
                 b.className = 'bubble';
-                b.style.left = (120 + Math.random() * 140) + 'px';
-                b.style.top = (80 + Math.random() * 260) + 'px';
+                b.style.left = (30 + Math.random() * 40) + '%';
+                b.style.top = (20 + Math.random() * 60) + '%';
                 const pop = (e) => {
-                    e.stopPropagation();
+                    if (e) e.stopPropagation();
                     b.remove();
                     state.clean = Math.min(100, state.clean + 5);
                     updateUI();
                 };
                 b.onmouseover = pop;
                 b.onclick = pop;
+                b.ontouchstart = pop;
                 pet.appendChild(b);
             }
         }
 
+        function handlePetClick() {
+            if (hasBubbles()) return;
+            petAction();
+        }
+
+        function hugAction() {
+            if (hasBubbles()) return;
+            spawnHearts(8);
+            state.happy = Math.min(100, state.happy + 12);
+            say(petPhrases[Math.floor(Math.random() * petPhrases.length)]);
+            updateUI();
+        }
+
+        function kissAction() {
+            if (hasBubbles()) return;
+            spawnHearts(12);
+            state.happy = Math.min(100, state.happy + 15);
+            say(petPhrases[Math.floor(Math.random() * petPhrases.length)]);
+            updateUI();
+        }
+
         function petAction() {
-            spawnEffect('totem.png', 5, false);
+            if (hasBubbles()) return;
+            spawnHearts(6);
             state.happy = Math.min(100, state.happy + 10);
-            const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
-            say(randomPhrase);
+            say(petPhrases[Math.floor(Math.random() * petPhrases.length)]);
             updateUI();
         }
 
@@ -275,6 +426,7 @@
         }, 10000);
 
         updateUI();
+        renderDrawer();
         setTimeout(() => say("привет, малыш!"), 400);
     </script>
 </body>
