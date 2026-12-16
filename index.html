@@ -11,10 +11,15 @@
         body {
             margin: 0; padding: 14px;
             font-family: 'Press Start 2P', monospace;
-            background: linear-gradient(180deg, #2d1f47 0%, #4c3575 65%, #231738 100%);
+            background: url('bg.png') center/cover no-repeat;
+            image-rendering: pixelated;
             color: #f3e8ff;
             height: 100vh; display: flex; flex-direction: column;
             justify-content: space-between; align-items: center; overflow: hidden;
+        }
+        .btn-icon {
+            width: 28px; height: 28px;
+            object-fit: contain; image-rendering: pixelated;
         }
         .pixel-box {
             background: #281f3d;
@@ -22,7 +27,6 @@
             box-shadow: inset 0 0 0 2px #7c5fa8, 0 4px 0 #120d1d;
             border-radius: 10px;
         }
-        /* Верхняя сгруппированная панель со шкалами */
         .top-stats {
             width: 100%; max-width: 400px;
             padding: 10px 14px;
@@ -36,20 +40,13 @@
         .hearts { letter-spacing: 3px; font-size: 13px; color: #f472b6; }
         .hearts span.empty { color: #4c3a6e; }
 
-        /* Центральная зона с персонажем и облачком */
         .stage {
             flex: 1; width: 100%; max-width: 400px;
             display: flex; flex-direction: column;
             align-items: center; justify-content: center;
             position: relative;
         }
-        .bg-decor {
-            position: absolute; top: 10px; width: 100%;
-            display: flex; justify-content: space-between; padding: 0 15px;
-            font-size: 16px; color: #d8b4fe; opacity: 0.6; pointer-events: none;
-        }
 
-        /* Облачко реплики прямо над персонажем */
         .speech-bubble {
             position: relative;
             background: #f3e8ff; color: #1b152b;
@@ -59,7 +56,7 @@
             padding: 10px 14px;
             font-size: 9px; line-height: 1.5;
             text-align: center; max-width: 260px;
-            margin-bottom: 14px;
+            margin-bottom: -15px;
             opacity: 0; transform: translateY(8px) scale(0.95);
             transition: opacity 0.25s, transform 0.25s;
             z-index: 6;
@@ -67,7 +64,6 @@
         .speech-bubble.show {
             opacity: 1; transform: translateY(0) scale(1);
         }
-        /* Хвостик облачка, указывающий на персонажа */
         .speech-bubble::after {
             content: '';
             position: absolute; bottom: -10px; left: 50%;
@@ -87,7 +83,7 @@
         }
 
         .pet-container {
-            position: relative; width: 250px; height: 290px;
+            position: relative; width: 520px; height: 550px;
             cursor: pointer; transition: transform 0.12s; z-index: 2;
         }
         .pet-container:active { transform: scale(0.95, 1.04); }
@@ -96,26 +92,23 @@
             background: url('me.png') center/contain no-repeat;
             image-rendering: pixelated;
         }
-        .cat-decor {
-            position: absolute; bottom: 8px; right: 15px;
-            font-size: 24px; pointer-events: none;
-            filter: drop-shadow(0 2px 0 #120d1d);
-        }
 
         .bubble {
-            position: absolute; width: 36px; height: 36px;
-            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.9), rgba(216,180,254,0.4));
-            border: 2px solid #f3e8ff; border-radius: 50%;
-            animation: popIn 0.2s ease-out; cursor: pointer; z-index: 5;
+            position: absolute; width: 42px; height: 42px;
+            background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(173,216,230,0.45));
+            border: 2px solid #ffffff; border-radius: 50%;
+            animation: popIn 0.2s ease-out; cursor: pointer; z-index: 8;
         }
         @keyframes popIn { from { transform: scale(0); } to { transform: scale(1); } }
-        .flying-food {
-            position: absolute; font-size: 38px; bottom: -30px; left: 50%;
-            transform: translateX(-50%); pointer-events: none; z-index: 10;
-            transition: all 0.5s ease-in;
+
+        .flying-sprite {
+            position: absolute;
+            width: 38px; height: 38px;
+            object-fit: contain; image-rendering: pixelated;
+            pointer-events: none; z-index: 10;
+            transition: all 0.6s ease-out;
         }
 
-        /* Нижние 3 кнопки в ряд */
         .controls {
             width: 100%; max-width: 400px;
             display: grid; grid-template-columns: repeat(3, 1fr);
@@ -129,7 +122,6 @@
             font-size: 8px; cursor: pointer;
             display: flex; flex-direction: column; align-items: center; gap: 6px;
         }
-        .menu-btn span.icon { font-size: 16px; }
         .menu-btn:active {
             background: #9d7cd8; color: #120d1d; transform: translateY(2px);
         }
@@ -143,24 +135,17 @@
     </div>
 
     <div class="stage" id="stage">
-        <div class="bg-decor">
-            <span>✦ ✧ ★</span>
-            <span>🌙</span>
-        </div>
-
         <div class="speech-bubble" id="speech">привет, малыш!</div>
 
         <div class="pet-container" id="pet" onclick="petAction()">
             <div class="pet-body" id="pet-body"></div>
         </div>
-
-        <div class="cat-decor">🐈‍⬛💤</div>
     </div>
 
     <div class="controls">
-        <button class="menu-btn" onclick="feed()"><span class="icon">🍔</span><span>покормит</span></button>
-        <button class="menu-btn" onclick="wash()"><span class="icon">🧼</span><span>помыт</span></button>
-        <button class="menu-btn" onclick="petAction()"><span class="icon">👋</span><span>погладит</span></button>
+        <button class="menu-btn" onclick="feed()"><img src="cake.png" class="btn-icon"><span>покормит</span></button>
+        <button class="menu-btn" onclick="wash()"><img src="water..png" class="btn-icon"><span>помыт</span></button>
+        <button class="menu-btn" onclick="petAction()"><img src="totem.png" class="btn-icon"><span>погладит</span></button>
     </div>
 
     <script>
@@ -174,11 +159,11 @@
 
         const phrases = [
             "я соскучилас",
-            "ты самая лучшая",
+            "спасибааа",
             "погладь меня",
-            "мм спаисбо",
+            "малыыыыш",
             "люблю тебя",
-            "покорми меня чипсами"
+            "я тебя очень люблю"
         ];
 
         function renderHearts(elementId, value) {
@@ -207,25 +192,51 @@
             }, 2800);
         }
 
+        function spawnEffect(imgSrc, count, isFeeding) {
+            const stage = document.getElementById('stage');
+            for (let i = 0; i < count; i++) {
+                const el = document.createElement('img');
+                el.src = imgSrc;
+                el.className = 'flying-sprite';
+
+                if (isFeeding) {
+                    el.style.bottom = '10px';
+                    el.style.left = '50%';
+                    el.style.transform = 'translateX(-50%) scale(1)';
+                    stage.appendChild(el);
+
+                    setTimeout(() => {
+                        el.style.bottom = '45%';
+                        el.style.transform = 'translateX(-50%) scale(0.3)';
+                        el.style.opacity = '0';
+                    }, 50);
+                } else {
+                    const startX = 40 + Math.random() * 20;
+                    const startY = 40 + Math.random() * 20;
+                    el.style.left = startX + '%';
+                    el.style.top = startY + '%';
+                    stage.appendChild(el);
+
+                    const moveX = (Math.random() - 0.5) * 160;
+                    const moveY = -60 - Math.random() * 80;
+                    setTimeout(() => {
+                        el.style.transform = `translate(${moveX}px, ${moveY}px) scale(0.6)`;
+                        el.style.opacity = '0';
+                    }, 50);
+                }
+
+                setTimeout(() => el.remove(), 650);
+            }
+        }
+
         function feed() {
-            const foods = ['🍟', '🍔', '🍕', '🍣', '🍓', '🍩'];
-            const randomFood = foods[Math.floor(Math.random() * foods.length)];
-            const foodEl = document.createElement('div');
-            foodEl.className = 'flying-food';
-            foodEl.innerText = randomFood;
-            document.getElementById('stage').appendChild(foodEl);
+            spawnEffect('cake.png', 1, true);
             setTimeout(() => {
-                foodEl.style.bottom = '45%';
-                foodEl.style.transform = 'translateX(-50%) scale(0.3)';
-                foodEl.style.opacity = '0';
-            }, 50);
-            setTimeout(() => {
-                foodEl.remove();
                 state.food = Math.min(100, state.food + 20);
                 state.happy = Math.min(100, state.happy + 5);
                 say("вкуснааааа");
                 updateUI();
-            }, 550);
+            }, 500);
         }
 
         function wash() {
@@ -234,9 +245,10 @@
             for (let i = 0; i < 8; i++) {
                 const b = document.createElement('div');
                 b.className = 'bubble';
-                b.style.left = (50 + Math.random() * 140) + 'px';
-                b.style.top = (30 + Math.random() * 200) + 'px';
-                const pop = () => {
+                b.style.left = (120 + Math.random() * 140) + 'px';
+                b.style.top = (80 + Math.random() * 260) + 'px';
+                const pop = (e) => {
+                    e.stopPropagation();
                     b.remove();
                     state.clean = Math.min(100, state.clean + 5);
                     updateUI();
@@ -248,6 +260,7 @@
         }
 
         function petAction() {
+            spawnEffect('totem.png', 5, false);
             state.happy = Math.min(100, state.happy + 10);
             const randomPhrase = phrases[Math.floor(Math.random() * phrases.length)];
             say(randomPhrase);
