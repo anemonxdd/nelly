@@ -201,7 +201,7 @@
             { name: 'наряд 3', img: 'me3.png' }
         ];
 
-        let state = JSON.parse(localStorage.getItem('myPouFinalState')) || {
+        let state = JSON.parse(localStorage.getItem('myPouCleanFinal')) || {
             food: 80, clean: 80, happy: 100, outfitImg: 'me.png'
         };
 
@@ -229,7 +229,7 @@
             renderHearts('clean-hearts', state.clean);
             renderHearts('happy-hearts', state.happy);
             document.getElementById('pet-body').style.backgroundImage = `url('${state.outfitImg}')`;
-            localStorage.setItem('myPouFinalState', JSON.stringify(state));
+            localStorage.setItem('myPouCleanFinal', JSON.stringify(state));
         }
 
         function say(text) {
