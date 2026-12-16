@@ -196,13 +196,13 @@
         ];
 
         const outfitsMenu = [
-            { name: 'наряд 1', img: 'me1.png' },
+            { name: 'наряд 1', img: 'me.png' },
             { name: 'наряд 2', img: 'me2.png' },
             { name: 'наряд 3', img: 'me3.png' }
         ];
 
-        let state = JSON.parse(localStorage.getItem('myPou3OutfitsState')) || {
-            food: 80, clean: 80, happy: 100, outfitImg: 'me1.png'
+        let state = JSON.parse(localStorage.getItem('myPouFinalState')) || {
+            food: 80, clean: 80, happy: 100, outfitImg: 'me.png'
         };
 
         let currentTab = 'social';
@@ -229,7 +229,7 @@
             renderHearts('clean-hearts', state.clean);
             renderHearts('happy-hearts', state.happy);
             document.getElementById('pet-body').style.backgroundImage = `url('${state.outfitImg}')`;
-            localStorage.setItem('myPou3OutfitsState', JSON.stringify(state));
+            localStorage.setItem('myPouFinalState', JSON.stringify(state));
         }
 
         function say(text) {
@@ -285,7 +285,7 @@
                             <img src="water..png" class="item-icon"><span>ванна</span>
                         </button>
                         <button class="item-btn" onclick="setSubMenu('outfits')">
-                            <img src="me1.png" class="item-icon"><span>переодет</span>
+                            <img src="me.png" class="item-icon"><span>переодет</span>
                         </button>
                     `;
                 } else if (actionSubMenu === 'bath') {
