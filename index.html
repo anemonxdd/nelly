@@ -50,6 +50,32 @@
             padding: 10px 0 6px;
             gap: 6px;
         }
+        .chat-side-btn {
+            position: absolute;
+            left: 0; bottom: 8px;
+            background: #281f3d;
+            border: 3px solid #120d1d;
+            box-shadow: inset 0 0 0 2px #f472b6, 0 4px 0 #120d1d;
+            border-radius: 10px;
+            padding: 8px 9px;
+            color: #f3e8ff;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px;
+            cursor: pointer;
+            display: flex; flex-direction: column;
+            align-items: center; gap: 4px;
+            z-index: 9;
+        }
+        .chat-side-btn:active {
+            background: #7c5fa8;
+            transform: translateY(2px);
+            box-shadow: inset 0 0 0 2px #f472b6, 0 2px 0 #120d1d;
+        }
+        .chat-side-icon {
+            font-size: 12px;
+            color: #f472b6;
+            line-height: 1;
+        }
         .speech-bubble {
             position: relative;
             background: #f3e8ff; color: #1b152b;
@@ -58,7 +84,7 @@
             border-radius: 12px;
             padding: 8px 12px;
             font-size: 8px; line-height: 1.5;
-            text-align: center; max-width: 260px;
+            text-align: center; max-width: 240px;
             margin-bottom: 0;
             opacity: 0; transform: translateY(8px) scale(0.95);
             transition: opacity 0.25s, transform 0.25s;
@@ -96,7 +122,6 @@
             background-repeat: no-repeat;
             image-rendering: pixelated;
         }
-
         .bubble {
             position: absolute; width: 40px; height: 40px;
             background: radial-gradient(circle at 30% 30%, rgba(255,255,255,0.95), rgba(173,216,230,0.45));
@@ -185,6 +210,90 @@
             background: #7c5fa8; color: #ffffff;
             box-shadow: inset 0 0 0 2px #f3e8ff, 0 4px 0 #120d1d;
         }
+
+        .chat-overlay {
+            position: fixed; inset: 0;
+            background: rgba(18, 13, 29, 0.78);
+            display: none; align-items: center; justify-content: center;
+            padding: 14px; z-index: 50;
+        }
+        .chat-overlay.open { display: flex; }
+        .chat-window {
+            width: 100%; max-width: 380px; height: 78dvh;
+            background: #281f3d;
+            border: 3px solid #120d1d;
+            box-shadow: inset 0 0 0 2px #7c5fa8, 0 6px 0 #120d1d;
+            border-radius: 12px;
+            display: flex; flex-direction: column; overflow: hidden;
+        }
+        .chat-header {
+            padding: 10px 12px;
+            background: #362952;
+            border-bottom: 3px solid #120d1d;
+            display: flex; align-items: center; justify-content: space-between;
+            font-size: 9px; color: #f472b6;
+        }
+        .chat-close-btn {
+            background: #f472b6; color: #120d1d;
+            border: 2px solid #120d1d; border-radius: 6px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px; padding: 5px 7px; cursor: pointer;
+        }
+        .chat-close-btn:active { transform: translateY(2px); }
+        .chat-messages {
+            flex: 1; padding: 10px;
+            overflow-y: auto;
+            display: flex; flex-direction: column; gap: 8px;
+        }
+        .msg-bubble {
+            max-width: 82%; padding: 8px 10px;
+            border-radius: 10px; border: 2px solid #120d1d;
+            font-size: 7px; line-height: 1.5;
+            user-select: text; word-wrap: break-word;
+        }
+        .msg-bubble.bot {
+            align-self: flex-start;
+            background: #f3e8ff; color: #1b152b;
+        }
+        .msg-bubble.user {
+            align-self: flex-end;
+            background: #7c5fa8; color: #ffffff;
+        }
+        .chat-quick {
+            padding: 6px 8px;
+            display: flex; flex-wrap: wrap; gap: 5px;
+            border-top: 2px solid #120d1d;
+            background: #221a35;
+        }
+        .quick-btn {
+            background: #362952; color: #e9d5ff;
+            border: 2px solid #120d1d; border-radius: 6px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 6px; padding: 6px 7px; cursor: pointer;
+        }
+        .quick-btn:active { background: #9d7cd8; color: #120d1d; }
+        .chat-input-row {
+            padding: 8px;
+            display: flex; gap: 6px;
+            background: #362952;
+            border-top: 3px solid #120d1d;
+        }
+        .chat-input {
+            flex: 1; min-width: 0;
+            background: #120d1d; color: #f3e8ff;
+            border: 2px solid #7c5fa8; border-radius: 6px;
+            padding: 8px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 7px; outline: none;
+            user-select: text;
+        }
+        .chat-send-btn {
+            background: #f472b6; color: #120d1d;
+            border: 2px solid #120d1d; border-radius: 6px;
+            padding: 0 10px;
+            font-family: 'Press Start 2P', monospace;
+            font-size: 9px; cursor: pointer;
+        }
     </style>
 </head>
 <body>
@@ -195,6 +304,11 @@
     </div>
 
     <div class="stage" id="stage">
+        <button class="chat-side-btn" onclick="openChat()">
+            <span class="chat-side-icon">✉</span>
+            <span>чат</span>
+        </button>
+
         <div class="speech-bubble" id="speech">привет, малыш!</div>
         <div class="pet-container" id="pet" onclick="handlePetClick()">
             <div class="pet-body" id="pet-body"></div>
@@ -216,6 +330,25 @@
             <button class="tab-btn active" id="tab-social" onclick="switchTab('social')">взаимод.</button>
             <button class="tab-btn" id="tab-food" onclick="switchTab('food')">еда</button>
             <button class="tab-btn" id="tab-actions" onclick="switchTab('actions')">действия</button>
+        </div>
+    </div>
+
+    <div class="chat-overlay" id="chat-overlay" onclick="if(event.target === this) closeChat()">
+        <div class="chat-window">
+            <div class="chat-header">
+                <span>чатик ♥</span>
+                <button class="chat-close-btn" onclick="closeChat()">✕</button>
+            </div>
+            <div class="chat-messages" id="chat-messages"></div>
+            <div class="chat-quick">
+                <button class="quick-btn" onclick="sendChatText('неллиии')">неллиии</button>
+                <button class="quick-btn" onclick="sendChatText('я тебя люблю')">я тебя люблю</button>
+                <button class="quick-btn" onclick="sendChatText('я соскучилась')">я соскучилась</button>
+            </div>
+            <div class="chat-input-row">
+                <input type="text" class="chat-input" id="chat-input" placeholder="напиши..." onkeydown="if(event.key==='Enter') handleChatSubmit()">
+                <button class="chat-send-btn" onclick="handleChatSubmit()">➤</button>
+            </div>
         </div>
     </div>
 
@@ -246,6 +379,13 @@
 
         if (typeof state.level !== 'number') state.level = 1;
         if (typeof state.xp !== 'number') state.xp = 0;
+
+        localStorage.removeItem('myPouChatV1');
+        localStorage.removeItem('myPouChatV2');
+
+        let chatHistory = JSON.parse(localStorage.getItem('myPouChatV3')) || [
+            { sender: 'bot', text: 'привет, малыш!' }
+        ];
 
         let currentTab = 'social';
         let actionSubMenu = 'main';
@@ -296,6 +436,59 @@
             renderHearts('happy-hearts', state.happy);
             document.getElementById('pet-body').style.backgroundImage = `url('${state.outfitImg}')`;
             localStorage.setItem('myPouCleanFinalV2', JSON.stringify(state));
+        }
+
+        function openChat() {
+            document.getElementById('chat-overlay').classList.add('open');
+            renderChat();
+        }
+
+        function closeChat() {
+            document.getElementById('chat-overlay').classList.remove('open');
+        }
+
+        function renderChat() {
+            const box = document.getElementById('chat-messages');
+            box.innerHTML = '';
+            chatHistory.forEach(msg => {
+                const div = document.createElement('div');
+                div.className = 'msg-bubble ' + msg.sender;
+                div.innerText = msg.text;
+                box.appendChild(div);
+            });
+            box.scrollTop = box.scrollHeight;
+            localStorage.setItem('myPouChatV3', JSON.stringify(chatHistory));
+        }
+
+        function getBotReply(rawText) {
+            const text = rawText.trim().toLowerCase();
+            if (text === 'привет' || text === '/start') return 'привет, малыш!';
+            if (text === 'неллиии') return 'что такое, любимая?';
+            if (text === 'я тебя люблю') return 'я тебя тоже очень очень люблю';
+            if (text === 'я соскучилась') return 'я тоже очень соскучилас милая :(';
+            const randomReplies = ['люблю тебя ♥', 'малыыыш', 'мур-мур ♥', 'ты самая лучшая'];
+            return randomReplies[Math.floor(Math.random() * randomReplies.length)];
+        }
+
+        function sendChatText(text) {
+            const clean = text.trim();
+            if (!clean) return;
+            chatHistory.push({ sender: 'user', text: clean });
+            renderChat();
+
+            setTimeout(() => {
+                const reply = getBotReply(clean);
+                chatHistory.push({ sender: 'bot', text: reply });
+                renderChat();
+                addXp(5);
+                updateUI();
+            }, 350);
+        }
+
+        function handleChatSubmit() {
+            const input = document.getElementById('chat-input');
+            sendChatText(input.value);
+            input.value = '';
         }
         function say(text) {
             const bubble = document.getElementById('speech');
