@@ -466,8 +466,7 @@
             if (text === 'неллиии') return 'что такое, любимая?';
             if (text === 'я тебя люблю') return 'я тебя тоже очень очень люблю';
             if (text === 'я соскучилась') return 'я тоже очень соскучилас милая :(';
-            const randomReplies = ['люблю тебя ♥', 'малыыыш', 'мур-мур ♥', 'ты самая лучшая'];
-            return randomReplies[Math.floor(Math.random() * randomReplies.length)];
+            return null;
         }
 
         function sendChatText(text) {
@@ -476,13 +475,15 @@
             chatHistory.push({ sender: 'user', text: clean });
             renderChat();
 
-            setTimeout(() => {
-                const reply = getBotReply(clean);
-                chatHistory.push({ sender: 'bot', text: reply });
-                renderChat();
-                addXp(5);
-                updateUI();
-            }, 350);
+            const reply = getBotReply(clean);
+            if (reply) {
+                setTimeout(() => {
+                    chatHistory.push({ sender: 'bot', text: reply });
+                    renderChat();
+                    addXp(5);
+                    updateUI();
+                }, 350);
+            }
         }
 
         function handleChatSubmit() {
